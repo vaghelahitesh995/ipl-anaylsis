@@ -1,0 +1,123 @@
+import matplotlib.pyplot as plt
+import pandas as pd
+
+TEAM_MAP = {
+    "Delhi Daredevils": "Delhi Capitals",
+    "Kings XI Punjab": "Punjab Kings",
+    "Royal Challengers Bangalore": "Royal Challengers Bengaluru",
+    "Deccan Chargers": "Sunrisers Hyderabad",
+}
+
+
+def clean_team(val):
+    if pd.isna(val):
+        return None
+    name = " ".join(str(val).strip().split())
+    return TEAM_MAP.get(name, name)
+
+
+class IPLAnalyzer:
+    def __init__(self, csv_path="matches.csv"):
+        self.df = pd.read_csv(csv_path)
+        self.df.columns = [c.strip().lower() for c in self.df.columns]
+        for col in ["team1", "team2", "toss_winner", "winner"]:
+            if col in self.df.columns:
+                self.df[col] = self.df[col].apply(clean_team)
+        if "venue" in self.df.columns:
+            self.df["venue"] = self.df["venue"].astype(str).str.strip()
+        if "season" in self.df.columns:
+            self.df["season"] = self.df["season"].astype(str).str.replace(".0", "", regex=False).str.strip()
+
+    def decided(self):
+        return self.df[self.df["winner"].notna() & (self.df["winner"] != "")].copy()
+
+    def overview(self):
+        seasons = sorted(self.df["season"].dropna().unique().tolist()) if "season" in self.df.columns else []
+        return {
+            "shape": self.df.shape,
+            "seasons": seasons,
+            "dtypes": self.df.dtypes.to_dict(),
+            "missing": self.df.isnull().sum().to_dict(),
+        }
+
+    def team_perf(self):
+        d = self.decided()
+        teams = sorted(set(self.df["team1"].dropna()) | set(self.df["team2"].dropna()))
+        rows = []
+        for t in teams:
+            p = int(((d["team1"] == t) | (d["team2"] == t)).sum())
+            w = int((d["winner"] == t).sum())
+            pct = round((w / p * 100), 2) if p else 0.0
+            rows.append((t, p, w, pct))
+        return sorted(rows, key=lambda x: (-x[3], -x[2], x[0]))
+
+    def toss_stats(self):
+        d = self.decided()
+        total = len(d)
+        won = int((d["toss_winner"] == d["winner"]).sum())
+        lost = total - won
+        pct = round((won / total * 100), 2) if total else 0.0
+        return total, won, lost, pct
+
+    def venue_stats(self, venue):
+        d = self.decided()
+        sub = d[d["venue"].str.lower() == venue.strip().lower()]
+        if sub.empty:
+            return None
+        bat_first = 0
+        for _, r in sub.iterrows():
+            dec = str(r.get("toss_decision", "")).lower()
+            b1 = r["toss_winner"] if dec == "bat" else (r["team2"] if r["toss_winner"] == r["team1"] else r["team1"])
+            if r["winner"] == b1:
+                bat_first += 1
+        tot = len(sub)
+        field_first = tot - bat_first
+        return tot, bat_first, round(bat_first / tot * 100, 2), field_first, round(field_first / tot * 100, 2)
+
+    def top_pom(self, n=10):
+        return list(self.df["player_of_match"].dropna().value_counts().head(n).items())
+
+    def h2h(self, t1, t2):
+        a, b = clean_team(t1), clean_team(t2)
+        sub = self.df[((self.df["team1"] == a) & (self.df["team2"] == b)) | ((self.df["team1"] == b) & (self.df["team2"] == a))]
+        if sub.empty:
+            return None
+        return len(sub), int((sub["winner"] == a).sum()), int((sub["winner"] == b).sum()), int(sub["winner"].isna().sum())
+
+    def charts(self):
+        perf = self.team_perf()
+        plt.figure(figsize=(9, 5))
+        plt.bar([x[0] for x in perf], [x[2] for x in perf])
+        plt.title("Wins by Team")
+        plt.xlabel("Team")
+        plt.ylabel("Wins")
+        plt.xticks(rotation=45, ha="right")
+        plt.tight_layout()
+        plt.show()
+
+        _, won, lost, _ = self.toss_stats()
+        plt.figure(figsize=(6, 6))
+        plt.pie([won, lost], labels=["Toss Winner Won", "Toss Winner Lost"], autopct="%1.1f%%")
+        plt.title("Toss Winner Match Outcome")
+        plt.show()
+
+        if "season" in self.df.columns:
+            sc = self.df["season"].value_counts().sort_index()
+            plt.figure(figsize=(9, 4))
+            plt.plot(sc.index, sc.values, marker="o")
+            plt.title("Matches Played Per Season")
+            plt.xlabel("Season")
+            plt.ylabel("Matches")
+            plt.xticks(rotation=45)
+            plt.tight_layout()
+            plt.show()
+
+    def summary_text(self):
+        ov = self.overview()
+        tot, won, lost, pct = self.toss_stats()
+        lines = [
+            f"Rows, Cols: {ov['shape']} | Seasons: {', '.join(ov['seasons'])}",
+            f"Toss Decided: {tot} | Won: {won} | Lost: {lost} | Win%: {pct:.2f}%",
+            "Team Performance (Team, Played, Won, Win%):",
+        ] + [f"  {t}: {p}, {w}, {wp:.2f}%" for t, p, w, wp in self.team_perf()]
+        return "\n".join(lines)

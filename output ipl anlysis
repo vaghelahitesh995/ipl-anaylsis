@@ -7,6 +7,18 @@ IPL MATCH ANALYZER
 1.Overview 2.Teams 3.Toss 4.Venue 5.Top POM 6.H2H 7.Charts 8.Save 0.Exit
 >> 1
 
+'TOP 10 players'
+Rank	  Player	     of the Match Awards
+1	   de Villiers	       25
+2   (tie)	Chris Gayle  	 22
+2   (tie)	Virat Kohli  	 22
+4	  Rohit Sharma      	 21
+5   (tie)	MS Dhoni	     18
+5   (tie)	Sunil Narine	 18
+8   (tie)	RavindraJadeja 17
+10 (tie)	Shane Watson	 16
+10 (tie)	Yusuf Pathan 	 16
+
 Shape: (1095, 20) | Seasons: ['2007/08', '2009', ..., '2024']
 Dtypes: {'id': dtype('int64'), 'season': dtype('O'), ...}
 Missing: {'id': 0, 'city': 51, 'winner': 4, ...}

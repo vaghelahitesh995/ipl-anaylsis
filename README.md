@@ -23,11 +23,12 @@ venue, player_of_match
 main.py — menu and user interaction
 ipl_analysis.py — IPLMatchAnalyzer class and analysis functions
 data/.csv — dataset used for this analysis
+how to run/-running file step
 charts/ — generate chart images
-PROJECT_RESULTS.txt — actual results and dataset overview
-team_performing.csv — team performance table
+output ipl anylsis.txt — actual results and dataset overview
+team_perform.csv — team performance table
 top_10_players.csv — top awarded winning player
-requirements.txt — required to library
+require.txt — required to library
 
 
 

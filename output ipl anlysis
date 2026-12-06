@@ -1,0 +1,46 @@
+IPL MATCH ANALYZER
+1.Overview 2.Teams 3.Toss 4.Venue 5.Top POM 6.H2H 7.Charts 8.Save 0.Exit
+>> abc
+Invalid input. Please enter a number from 0 to 8.
+
+IPL MATCH ANALYZER
+1.Overview 2.Teams 3.Toss 4.Venue 5.Top POM 6.H2H 7.Charts 8.Save 0.Exit
+>> 1
+
+Shape: (1095, 20) | Seasons: ['2007/08', '2009', ..., '2024']
+Dtypes: {'id': dtype('int64'), 'season': dtype('O'), ...}
+Missing: {'id': 0, 'city': 51, 'winner': 4, ...}
+
+Chennai Super Kings: Played=235, Won=138, Win%=58.72%
+Mumbai Indians: Played=258, Won=143, Win%=55.43%
+...
+Toss
+Decided=1091, Toss Won=556, Toss Lost=535, Win%=50.96%
+
+
+Venue: Wankhede Stadium
+Matches=115, Bat1st=54 (46.96%), Field1st=61 (53.04%)
+
+Team 1: Mumbai Indians
+Team 2: Chennai Super Kings
+Played=37, Mumbai Indians=20, Chennai Super Kings=17, NoResult=0
+
+MATCHES PER SEASON
+season
+2007/08    58
+2009       57
+2009/10    60
+2011       73
+2012       74
+2013       76
+2014       60
+2015       59
+2016       60
+2017       59
+2018       60
+2019       60
+2020/21    60
+2021       60
+2022       74
+2023       74
+2024       71
